@@ -1,0 +1,31 @@
+---
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].nav;
+---
+
+<nav class="sticky top-0 z-50 border-b border-neutral-900 bg-neutral-950/80 backdrop-blur">
+  <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+    <a href="#top" class="font-semibold tracking-tight text-neutral-100">
+      Emanuel Barrera
+    </a>
+    <div class="flex items-center gap-6 text-sm text-neutral-400">
+      <a href="#featured" class="hover:text-neutral-100">{t.featured}</a>
+      <a href="#projects" class="hover:text-neutral-100">{t.more}</a>
+      <a href="#stack" class="hover:text-neutral-100">{t.stack}</a>
+      <a href="#contact" class="hover:text-neutral-100">{t.contact}</a>
+      <a
+        href={t.languageToggleHref}
+        aria-label={t.languageToggleAria}
+        class="rounded-md border border-neutral-800 px-2 py-1 text-xs font-medium text-neutral-300 transition hover:border-neutral-600 hover:text-neutral-100"
+      >
+        {t.languageToggle}
+      </a>
+    </div>
+  </div>
+</nav>

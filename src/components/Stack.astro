@@ -1,0 +1,45 @@
+---
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].stack;
+
+const groups: { key: keyof typeof t.groups; items: string[] }[] = [
+  { key: "Backend", items: ["Java", "Spring Boot", "Spring WebFlux", "Node.js", "Go", "PHP", "C#"] },
+  { key: "Frontend", items: ["React", "Next.js", "TypeScript", "Vue.js", "Tailwind CSS", "Astro"] },
+  { key: "Mobile", items: ["React Native", "Flutter / Dart"] },
+  { key: "Data & infra", items: ["PostgreSQL", "REST APIs", "OAuth 2.0", "Docker (basic)"] },
+  { key: "Domain", items: ["SUNAT e-invoicing", "Greenter / UBL 2.1", "ERP / sales / inventory"] },
+  { key: "Tooling", items: ["Git / GitHub", "Maven", "npm", "Anthropic Claude Code"] },
+];
+---
+
+<section id="stack" class="mx-auto max-w-5xl px-6 py-20">
+  <div class="mb-12">
+    <p class="mb-2 text-sm uppercase tracking-widest text-emerald-400">
+      {t.eyebrow}
+    </p>
+    <h2 class="text-3xl font-semibold tracking-tight text-neutral-50 sm:text-4xl">
+      {t.title}
+    </h2>
+  </div>
+
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {groups.map((group) => (
+      <div class="rounded-xl border border-neutral-800 bg-neutral-900/40 p-5">
+        <h3 class="mb-3 text-sm font-medium text-neutral-400">{t.groups[group.key]}</h3>
+        <div class="flex flex-wrap gap-2">
+          {group.items.map((item) => (
+            <span class="rounded-md border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs text-neutral-200">
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

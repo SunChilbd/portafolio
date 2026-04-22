@@ -1,0 +1,208 @@
+---
+import type { Project } from "../data/projects";
+import { content } from "../data/projects";
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props {
+  project: Project;
+  index: number;
+  lang: Lang;
+}
+
+const { project, index, lang } = Astro.props;
+const reverse = index % 2 === 1;
+
+if (!project.showcase) {
+  throw new Error(`FeaturedProject ${project.slug} has no showcase data.`);
+}
+const showcase = project.showcase;
+const c = content(project, lang);
+const t = ui[lang].featured;
+
+const slides =
+  showcase.kind === "web"
+    ? [showcase.hero, ...showcase.thumbnails]
+    : showcase.screens;
+---
+
+<article
+  class:list={[
+    "grid items-center gap-10 py-16 lg:grid-cols-5 lg:gap-14",
+    "border-t border-neutral-900 first:border-t-0",
+  ]}
+>
+  <div class:list={["lg:col-span-2", reverse ? "lg:order-last" : ""]}>
+    <p class="mb-2 text-xs uppercase tracking-widest text-emerald-400">
+      {project.period} · {t.badge}
+    </p>
+    <h3 class="text-2xl font-semibold tracking-tight text-neutral-50 sm:text-3xl">
+      {c.title}
+    </h3>
+    <p class="mt-1 text-sm text-neutral-400">{c.tagline}</p>
+    <p class="mt-5 leading-relaxed text-neutral-300">{c.description}</p>
+    <p class="mt-5 text-xs text-neutral-500">
+      <span class="text-neutral-400">{t.roleLabel}</span> {c.role}
+    </p>
+    <div class="mt-5 flex flex-wrap gap-2">
+      {project.stack.map((tech) => (
+        <span class="rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs text-neutral-300">
+          {tech}
+        </span>
+      ))}
+    </div>
+    {project.link && (
+      <a
+        href={project.link.href}
+        target="_blank"
+        rel="noopener"
+        class="mt-6 inline-flex items-center text-sm font-medium text-emerald-400 hover:text-emerald-300"
+      >
+        {project.link.label} →
+      </a>
+    )}
+  </div>
+
+  <div class:list={["lg:col-span-3"]}>
+    {showcase.kind === "web" && (
+      <div class="featured-carousel" data-slug={project.slug}>
+        <div class="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 shadow-[0_0_100px_-20px_rgba(16,185,129,0.25)]">
+          <div class="flex items-center gap-2 border-b border-neutral-800 bg-neutral-900/60 px-5 py-4">
+            <span class="h-3 w-3 rounded-full bg-red-500/70"></span>
+            <span class="h-3 w-3 rounded-full bg-amber-500/70"></span>
+            <span class="h-3 w-3 rounded-full bg-emerald-500/70"></span>
+          </div>
+          <div class="relative aspect-[16/10] bg-neutral-900">
+            {slides.map((slide, i) => (
+              <img
+                data-slide
+                data-index={i}
+                src={slide.src}
+                alt={slide.alt}
+                class:list={[
+                  "absolute inset-0 h-full w-full object-contain transition-opacity duration-700 ease-in-out",
+                  i === 0 ? "opacity-100" : "opacity-0",
+                ]}
+                loading={i === 0 ? "eager" : "lazy"}
+              />
+            ))}
+          </div>
+        </div>
+        <div class="mt-4 flex items-center justify-between">
+          <p class="text-xs text-neutral-500" data-caption>
+            {slides[0].caption ?? ""}
+          </p>
+          <div class="flex gap-2" role="tablist">
+            {slides.map((slide, i) => (
+              <button
+                type="button"
+                data-dot
+                data-index={i}
+                aria-label={`Show ${slide.caption ?? slide.alt}`}
+                class:list={[
+                  "h-2 rounded-full transition-all",
+                  i === 0 ? "w-6 bg-emerald-500" : "w-2 bg-neutral-700 hover:bg-neutral-500",
+                ]}
+              ></button>
+            ))}
+          </div>
+        </div>
+      </div>
+    )}
+
+    {showcase.kind === "mobile" && (
+      <div class="featured-carousel" data-slug={project.slug}>
+        <div class="relative mx-auto aspect-[9/19] w-[70%] max-w-[280px] overflow-hidden rounded-[2rem] border-[6px] border-neutral-800 bg-neutral-950 shadow-[0_0_80px_-20px_rgba(16,185,129,0.3)]">
+          {slides.map((slide, i) => (
+            <img
+              data-slide
+              data-index={i}
+              src={slide.src}
+              alt={slide.alt}
+              class:list={[
+                "absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out",
+                i === 0 ? "opacity-100" : "opacity-0",
+              ]}
+              loading={i === 0 ? "eager" : "lazy"}
+            />
+          ))}
+        </div>
+        <div class="mt-5 flex flex-col items-center gap-3">
+          <p class="text-xs uppercase tracking-widest text-neutral-500" data-caption>
+            {slides[0].caption ?? ""}
+          </p>
+          <div class="flex gap-2" role="tablist">
+            {slides.map((slide, i) => (
+              <button
+                type="button"
+                data-dot
+                data-index={i}
+                aria-label={`Show ${slide.caption ?? slide.alt}`}
+                class:list={[
+                  "h-2 rounded-full transition-all",
+                  i === 0 ? "w-6 bg-emerald-500" : "w-2 bg-neutral-700 hover:bg-neutral-500",
+                ]}
+              ></button>
+            ))}
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</article>
+
+<script>
+  const ROTATE_MS = 5000;
+
+  document.querySelectorAll<HTMLDivElement>(".featured-carousel").forEach((root) => {
+    const slides = Array.from(root.querySelectorAll<HTMLImageElement>("[data-slide]"));
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-dot]"));
+    const caption = root.querySelector<HTMLElement>("[data-caption]");
+    if (slides.length < 2) return;
+
+    let current = 0;
+    let timer: number | null = null;
+
+    const show = (next: number) => {
+      if (next === current) return;
+      slides[current].classList.replace("opacity-100", "opacity-0");
+      slides[next].classList.replace("opacity-0", "opacity-100");
+      dots[current].classList.replace("w-6", "w-2");
+      dots[current].classList.replace("bg-emerald-500", "bg-neutral-700");
+      dots[current].classList.add("hover:bg-neutral-500");
+      dots[next].classList.replace("w-2", "w-6");
+      dots[next].classList.replace("bg-neutral-700", "bg-emerald-500");
+      dots[next].classList.remove("hover:bg-neutral-500");
+      if (caption) caption.textContent = slides[next].alt;
+      current = next;
+    };
+
+    const start = () => {
+      stop();
+      timer = window.setInterval(() => show((current + 1) % slides.length), ROTATE_MS);
+    };
+    const stop = () => {
+      if (timer !== null) window.clearInterval(timer);
+      timer = null;
+    };
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener("click", () => {
+        show(i);
+        start();
+      });
+    });
+
+    root.addEventListener("mouseenter", stop);
+    root.addEventListener("mouseleave", start);
+
+    if (typeof IntersectionObserver !== "undefined") {
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => (e.isIntersecting ? start() : stop())),
+        { threshold: 0.3 },
+      );
+      io.observe(root);
+    } else {
+      start();
+    }
+  });
+</script>

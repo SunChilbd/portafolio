@@ -1,0 +1,46 @@
+---
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].hero;
+---
+
+<section id="top" class="mx-auto max-w-5xl px-6 pt-24 pb-20">
+  <p class="mb-6 text-sm uppercase tracking-widest text-emerald-400">
+    {t.eyebrow}
+  </p>
+  <h1 class="text-4xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-6xl">
+    {t.titleA}
+    <span class="text-neutral-400">{t.titleEmphasis}</span>
+    {t.titleB}
+  </h1>
+  <p class="mt-6 max-w-2xl text-lg text-neutral-300">
+    {t.subtitle}
+  </p>
+  <div class="mt-10 flex flex-wrap gap-3">
+    <a
+      href="#projects"
+      class="rounded-md bg-emerald-500 px-5 py-2.5 text-sm font-medium text-neutral-950 transition hover:bg-emerald-400"
+    >
+      {t.ctaProjects}
+    </a>
+    <a
+      href="mailto:barreragz.emanuel@gmail.com"
+      class="rounded-md border border-neutral-700 px-5 py-2.5 text-sm font-medium text-neutral-100 transition hover:border-neutral-500"
+    >
+      {t.ctaContact}
+    </a>
+    <a
+      href="https://github.com/SunChilbd"
+      target="_blank"
+      rel="noopener"
+      class="rounded-md border border-neutral-700 px-5 py-2.5 text-sm font-medium text-neutral-100 transition hover:border-neutral-500"
+    >
+      {t.ctaGithub}
+    </a>
+  </div>
+</section>
